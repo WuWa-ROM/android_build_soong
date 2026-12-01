@@ -156,6 +156,12 @@ func decodeSdkDep(ctx android.EarlyModuleContext, sdkContext SdkVersionContext) 
 		}
 	}
 
+	// Products using only the AOSP framework have no Lineage resource APK.
+	lineageRes := "org.lineageos.platform-res"
+	if ctx.Config().VendorConfig("lineage_sdk").Bool("disable_resources") {
+		lineageRes = ""
+	}
+
 	toModule := func(module string, aidl android.Path) sdkDep {
 		// Select the kind of system modules needed for the sdk version.
 		systemModulesKind := systemModuleKind(sdkVersion.Kind, android.FutureApiLevel)
@@ -166,7 +172,7 @@ func decodeSdkDep(ctx android.EarlyModuleContext, sdkContext SdkVersionContext) 
 			systemModules:      systemModules,
 			java9Classpath:     []string{module},
 			frameworkResModule: "framework-res",
-			lineageResModule:   "org.lineageos.platform-res",
+			lineageResModule:   lineageRes,
 			aidl:               android.OptionalPathForPath(aidl),
 		}
 	}
@@ -194,7 +200,7 @@ func decodeSdkDep(ctx android.EarlyModuleContext, sdkContext SdkVersionContext) 
 			bootclasspath:      corePlatformBootclasspathLibraries(ctx),
 			classpath:          classpath,
 			frameworkResModule: "framework-res",
-			lineageResModule:   "org.lineageos.platform-res",
+			lineageResModule:   lineageRes,
 			proguardFlags:      []string{"framework-private-proguard"},
 		}
 	case android.SdkNone:
